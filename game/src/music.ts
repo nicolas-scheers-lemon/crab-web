@@ -1,4 +1,4 @@
-/** One song per tank and four for quests, played by small synthesised instruments, so there are no audio files to load. */
+/** One song per tank, and more for quests and special evenings, played by small synthesised instruments, so there are no audio files to load. */
 type Voice = 'marimba' | 'uke' | 'flute' | 'recorder' | 'lute' | 'bass' | 'whistle' | 'bell' | 'pad' | 'shaker' | 'drum' | 'tambourine' | 'tick' | 'twang' | 'ocarina' | 'choir' | 'trumpet' | 'whip' | 'snare';
 /** When (in beats), who, how high (MIDI number), how long (beats) and how loud. */
 type Note = [at: number, voice: Voice, pitch: number, length: number, vol: number];
@@ -96,7 +96,27 @@ function badAndTheCrabby(): Song {
   ride('Dm C Bb A', true); s.tune(CALL, 'ocarina', .9); s.tune(ANSWER, 'choir', 1.5); s.tune('-/8 | F4/1 D5/1 Bb4/2 | C#5/1 E5/1 A4/2', 'trumpet', .9); s.next(4);
   return { name: 'The Good, the Bad and the Crabby', bpm: 126, beats: s.at, swing: 0, echo: .2, echoBeats: .75, room: .34, vol: .62, notes: s.notes };
 }
-export const SONGS: Song[] = [littleTank(), castleWaltz(), bigBlue(), littleNight(), highNoon(), badAndTheCrabby(), hornpipe()];
+/** A lounge band that has been playing in the same lobby for decades. */
+function grandHotel(): Song {
+  const s = new Sheet(4), A = 'Cmaj7 Am7 Dm7 G7 Cmaj7 A7 Dm7+G7 C6', B = 'Fmaj7 Em7 Dm7 Cmaj7 Fmaj7 Em7+A7 Dm7 G7';
+  const tuneA = 'E5/1 G5/.5 E5/.5 C5/1 D5/1 | E5/1.5 C5/.5 A4/2 | F5/1 A5/.5 F5/.5 D5/1 E5/1 | F5/1.5 D5/.5 B4/2 | E5/1 G5/.5 B5/.5 A5/1 G5/1 | C#5/1 E5/1 G5/2 | F5/1 D5/1 B4/.5 D5/.5 G5/1 | C5/3 -/1';
+  const tuneB = 'A5/1.5 G5/.5 F5/1 E5/1 | G5/2 E5/2 | F5/1.5 E5/.5 D5/1 C5/1 | E5/3 G4/1 | A4/1 C5/1 F5/1 A5/1 | G5/1 E5/1 C#5/1 E5/1 | D5/.5 E5/.5 F5/1 A5/2 | B5/1 A5/.5 F5/.5 D5/1 B4/1';
+  const back = (c: string, brush = true) => s.chords(c, (n, at, l) => { const b = chord(n, 36), up = chord(n, 55).sort((x, y) => x - y); for (let k = 0; k < l; k++) { s.add(at + k, 'bass', b[[0, 1, 2, 1][k % 4]], .8, k % 2 ? .6 : .85); if (brush) { s.add(at + k, 'shaker', 0, .1, k % 2 ? .9 : .4); if (k % 2) s.add(at + k + .5, 'shaker', 0, .1, .5); } } for (const [t, v] of l > 2 ? [[1, .42], [2.5, .5], [3.5, .3]] : [[1, .42]]) up.forEach((p, q) => s.add(at + t + q * .02, 'uke', p, .4, v)); s.add(at, 'pad', up[1], l, .8); });
+  back(A, false); s.tune(tuneA, 'bell', .6); s.next(8); back(A); s.tune(tuneA, 'marimba', .9); s.next(8); back(B); s.tune(tuneB, 'flute', .85); s.next(8); back(A); s.tune(tuneA, 'marimba', .8); s.tune(tuneA, 'whistle', .4); s.next(8);
+  back(B); s.tune(tuneB, 'trumpet', .55, -12); s.next(8); back(A); s.tune(tuneA, 'flute', .7); s.tune(tuneA, 'bell', .25, 12); s.next(8);
+  return { name: 'The Grand Hotel', bpm: 112, beats: s.at, swing: .16, echo: .1, echoBeats: .75, room: .3, vol: .72, notes: s.notes };
+}
+/** For the ball: a big waltz with everybody in it. */
+function fiveStarWaltz(): Song {
+  const s = new Sheet(3), A = 'D D Em A7 D Bm Em A7 D D G Gm D A7 D D', B = 'G A7 F#m Bm G A7 D D7 G A7 F#m Bm Em A7 D D';
+  const tuneA = 'F#5/2 A5/1 | D5/3 | E5/1 G5/1 B5/1 | A5/3 | F#5/1 A5/1 D6/1 | B5/2 F#5/1 | G5/1 F#5/1 E5/1 | C#5/3 | F#5/2 A5/1 | D6/3 | B5/1 A5/1 G5/1 | Bb5/2 G5/1 | A5/1 F#5/1 D5/1 | E5/1 G5/1 C#5/1 | D5/3 | -/3';
+  const tuneB = 'B5/1.5 A5/.5 G5/1 | C#6/1 B5/1 A5/1 | A5/1.5 G#5/.5 F#5/1 | D5/3 | G5/1 B5/1 D6/1 | C#6/1 E6/1 C#6/1 | D6/3 | C6/2 A5/1 | B5/1.5 A5/.5 G5/1 | A5/1 C#6/1 E6/1 | C#6/1.5 B5/.5 A5/1 | B5/2 F#5/1 | G5/1 B5/1 E6/1 | C#6/1 A5/1 G5/1 | F#5/1 E5/1 D5/1 | D5/2 -/1';
+  const back = (c: string, full: boolean) => s.chords(c, (n, at, _l, i) => { const b = chord(n, 38), up = chord(n, 57).sort((x, y) => x - y); s.add(at, 'bass', b[i % 2 ? 2 : 0], 1.4, .95); for (const t of [1, 2]) up.forEach((p, k) => s.add(at + t + k * .015, 'uke', p, .5, t === 1 ? .55 : .42)); s.add(at, 'pad', up[0], 3, .9); if (full) { s.add(at, 'drum', 0, .3, .8); for (const t of [1, 2]) s.add(at + t, 'tambourine', 0, .1, .5); } });
+  back(A, false); s.tune(tuneA, 'bell', .65); s.next(16); back(A, true); s.tune(tuneA, 'flute', .8); s.tune(tuneA, 'marimba', .5, -12); s.next(16); back(B, true); s.tune(tuneB, 'trumpet', .6, -12); s.tune(tuneB, 'whistle', .4); s.next(16); back(A, true); s.tune(tuneA, 'whistle', .7); s.tune(tuneA, 'trumpet', .5, -12); s.next(16);
+  return { name: 'The Five Star Waltz', bpm: 156, beats: s.at, swing: 0, echo: .12, echoBeats: 1, room: .36, vol: .7, notes: s.notes };
+}
+export const SONGS: Song[] = [littleTank(), castleWaltz(), bigBlue(), littleNight(), highNoon(), badAndTheCrabby(), hornpipe(), grandHotel(), fiveStarWaltz()];
+export const HOTEL_SONG = 8, BALL_SONG = 9;
 /** The quests with music of their own. */
 export const NIGHT_SONG = 4, SHOWDOWN_SONG = 5, OUTLAW_SONG = 6, SAILOR_SONG = 7;
 for (const s of SONGS) { if (s.swing) for (const n of s.notes) if (Math.abs(n[0] % 1 - .5) < .1) n[0] += s.swing; s.notes.sort((a, b) => a[0] - b[0]); } // a little swing on the off beats
@@ -116,7 +136,7 @@ class Player {
     for (;;) { const n = notes[this.i % notes.length], t = this.origin + (n[0] + Math.floor(this.i / notes.length) * beats) * beat; if (t > until) return; if (t < this.c.currentTime - .02) { this.origin += this.c.currentTime + .05 - t; continue; } /* the tab was asleep: carry on from here */ this.sound(n[1], n[2], t, n[3] * beat, n[4]); this.i++; }
   }
   private osc(type: OscillatorType, f: number, t: number, end: number, to: AudioNode, detune = 0) { const o = this.c.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = detune; o.connect(to); o.start(t); o.stop(end); return o; }
-  private env(t: number, vol: number, attack: number, hold: number, release: number, to: AudioNode = this.dry) { const g = this.c.createGain(), p = g.gain; p.setValueAtTime(0, t); p.linearRampToValueAtTime(vol, t + attack); if (hold > attack) p.setValueAtTime(vol, t + hold); p.exponentialRampToValueAtTime(.0004, t + Math.max(hold, attack) + release); g.connect(to); return g; }
+  private env(t: number, vol: number, attack: number, hold: number, release: number, to: AudioNode = this.dry) { const g = this.c.createGain(), p = g.gain; p.value = 0; p.setValueAtTime(0, t); p.linearRampToValueAtTime(vol, t + attack); if (hold > attack) p.setValueAtTime(vol, t + hold); p.exponentialRampToValueAtTime(.0004, t + Math.max(hold, attack) + release); g.connect(to); return g; }
   private filter(type: BiquadFilterType, f: number, q = .7) { const b = this.c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(this.dry); return b; }
   private hiss(t: number, d: number, vol: number, low: number) { const s = this.c.createBufferSource(); s.buffer = this.noise; s.connect(this.env(t, vol, .004, 0, d, this.filter('highpass', low))); s.start(t, Math.random()); s.stop(t + d + .05); }
   private sound(v: Voice, p: number, t: number, d: number, vol: number) {
@@ -152,7 +172,7 @@ export class Music {
     this.c = c; this.master = c.createGain(); this.master.gain.value = 0; this.master.connect(c.destination); this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const n = this.noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
     this.room = c.createBuffer(2, c.sampleRate * 1.8, c.sampleRate); for (const k of [0, 1]) { const r = this.room.getChannelData(k); let last = 0; for (let i = 0; i < r.length; i++) { last += ((Math.random() * 2 - 1) - last) * .35; r[i] = last * (1 - i / r.length) ** 3; } }
   }
-  /** Call every frame: plays song 1 to 6 (0 is silence) and fades when it changes. */
+  /** Call every frame: plays song 1 to 9 (0 is silence) and fades when it changes. */
   update(c: BaseAudioContext | null, level: number, volume: number, ahead = .3) {
     if (!c) return; if (this.c !== c) this.open(c); const t = c.currentTime;
     if (volume !== this.vol) { this.vol = volume; this.master.gain.cancelScheduledValues(t); this.master.gain.setTargetAtTime(volume, t, .12); }

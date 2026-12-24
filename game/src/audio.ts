@@ -31,6 +31,12 @@ export class Sound {
       case 'bell': for (const [f, v] of [[880, .13], [1760, .06], [2637, .035]]) this.tone(f, f * .998, 1.3, v, 'triangle'); return;
       case 'squawk': this.tone(620, 1150, .07, .06, 'square'); return this.tone(1150, 700, .1, .06, 'square', .07);
       case 'quack': this.tone(480, 330, .09, .08, 'square'); return this.tone(430, 290, .13, .08, 'square', .12);
+      case 'squelch': this.tone(260, 90, .08, .07, 'sine'); return this.tone(120, 210, .07, .05, 'sine', .06);
+      case 'squeak': return this.tone(1500 + Math.random() * 500, 2300, .05, .025, 'triangle');
+      case 'drum': this.tone(170, 62, .2, .2, 'sine'); return this.tone(420, 180, .05, .05, 'square');
+      case 'gasp': this.tone(240, 760, .2, .13, 'square'); return this.tone(760, 300, .35, .11, 'square', .2);
+      case 'stir': return this.tone(160, 260, .4, .11, 'square');
+      case 'clink': this.tone(2400, 2380, .5, .08, 'triangle'); return this.tone(3150, 3130, .4, .05, 'triangle', .05);
       case 'ice': this.tone(1500, 2100, .08, .08); return this.tone(2300, 2900, .14, .06, 'triangle', .06);
       case 'creak': this.tone(130, 95, .22, .05, 'square'); return this.tone(100, 140, .16, .04, 'square', .2);
       case 'pop': this.tone(700, 1500, .07, .1); return this.tone(1500, 1800, .12, .06, 'triangle', .05);

@@ -32,7 +32,7 @@ function pillar(x: number, z: number, rings: number[][], seed: number, sides = 8
 /** The big tank: sunny shallows on a shelf of rock, and an open deep around and underneath it. */
 export class Reef extends Tank {
   waterY = 62; limit = 80; reach: [number, number] = [28, 165]; spawn = new THREE.Vector3(HOSE.x, 42.5, 20); spawnYaw = 1.9;
-  hose = new Hose(new THREE.Vector3(HOSE.x, 42.2, HOSE.z), new THREE.Vector3(0, 0, -1), 0xffc93c);
+  hose = new Hose(new THREE.Vector3(HOSE.x, 42.2, HOSE.z), new THREE.Vector3(0, 0, -1), 0xffc93c); /** The pink hose, to the Grand Hotel. */ grandHose = new Hose(new THREE.Vector3(-54.5, 42.2, HOSE.z), new THREE.Vector3(0, 0, -1), 0xd46af0);
   colors = { sky: new THREE.Color(0xe6fbff), ground: new THREE.Color(0x8a8f9c), sun: new THREE.Color(0xfff3da), fog: new THREE.Color(0x49bdd6), back: new THREE.Color(0x5a4654) };
   abyss = { sky: new THREE.Color(0x86b4ee), ground: new THREE.Color(0x2c4a78), sun: new THREE.Color(0xb4dcff), fog: new THREE.Color(0x125a86) };
   bubbles = [new THREE.Vector3(50, 1, -26), new THREE.Vector3(-52, 1, 10), new THREE.Vector3(-34, 41, -22)];
@@ -72,7 +72,7 @@ export class Reef extends Tank {
     this.mesh(box(4.4, 2, 2.8, CHEST.x, cy + .8, CHEST.z), wood, solids); this.mesh(box(.5, 2.1, 2.9, CHEST.x - 1.4, cy + .8, CHEST.z), gold); this.mesh(box(.5, 2.1, 2.9, CHEST.x + 1.4, cy + .8, CHEST.z), gold); this.mesh(new THREE.IcosahedronGeometry(1.3, 0).scale(1.4, .4, .9).translate(CHEST.x, cy + 1.85, CHEST.z), gold);
     this.lid.position.set(CHEST.x, cy + 1.8, CHEST.z - 1.4); const top = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 4.4, 8, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).translate(0, 0, 1.4), lambert(0xb06a3c, { side: THREE.DoubleSide })); top.castShadow = true; this.lid.add(top); this.group.add(this.lid);
     this.stream = new BubbleStream(this.column.top - cy - 1.6, 1.75, 77); this.stream.points.position.set(CHEST.x, cy + 1.6, CHEST.z); this.group.add(this.stream.points);
-    solids.push(this.hose.geometry); this.group.add(this.hose.group);
+    solids.push(this.hose.geometry, this.grandHose.geometry); this.group.add(this.hose.group, this.grandHose.group);
     this.bake(); this.twingo = this.park(); this.lobster = new Lobster(seabed(TUB.x, TUB.z)); this.group.add(this.lobster.root); this.boxWater(glass, W, D, TOP, 0x0b4f8e, 0x9af4ea); this.decorate(); this.light(); this.fish = new Fish(); this.group.add(this.fish.group);
     solids.push(this.twingo.solid, this.lobster.solid); this.bake(); // once more, now with the car and the hot tub: baking them earlier would have moved every plant
   }

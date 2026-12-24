@@ -18,7 +18,7 @@ const KEY = 'little-tank.tuning';
 export const T = { ...defaults };
 try { Object.assign(T, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* bad save: keep defaults */ }
 
-export function makeTuningPanel(startOver: () => void, replayNight: () => void, openHose: () => void, openDeep: () => void) {
+export function makeTuningPanel(startOver: () => void, replayNight: () => void, openHose: () => void, openDeep: () => void, openHotel: () => void) {
   const g = new GUI({ title: 'Tuning (T to close)' });
   const add = (f: GUI, k: keyof typeof T, min?: number, max?: number) => f.add(T, k as never, min as never, max);
   const run = g.addFolder('Running');
@@ -47,6 +47,7 @@ export function makeTuningPanel(startOver: () => void, replayNight: () => void, 
   g.add({ 'Replay the night quest': replayNight }, 'Replay the night quest');
   g.add({ 'Open the hose to Flint': openHose }, 'Open the hose to Flint');
   g.add({ 'Open the hose to the big tank': openDeep }, 'Open the hose to the big tank');
+  g.add({ 'Open the hose to the hotel': openHotel }, 'Open the hose to the hotel');
   g.add({ 'Start the story over': startOver }, 'Start the story over');
   g.hide();
   return g;

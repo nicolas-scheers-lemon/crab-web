@@ -14,6 +14,7 @@ const toward = (a: number, b: number, d: number) => a < b ? Math.min(b, a + d) :
 export class Player {
   pos = new THREE.Vector3(); prev = new THREE.Vector3(); vel = new THREE.Vector3();
   yaw = Math.PI; move: Move = 'fall'; grounded = false; crouching = false; moveTime = 0; landSpeed = 0;
+  /** Crouching can also start a slow walk, for sneaking. */ tiptoe = false;
   wallN = new THREE.Vector3(); events: GameEvent[] = [];
   private coyote = 0; private wallTime = 0; private buffer = 0; private lock = 0; private seen = 0;
   private lastWall = new THREE.Vector3(); private canDouble = false; private flutterLeft = 0;
@@ -40,7 +41,7 @@ export class Player {
 
     // Horizontal movement
     if (this.grounded) {
-      if (amount > .05 && !(this.crouching && speed < 2)) {
+      if (amount > .05 && (this.tiptoe || !(this.crouching && speed < 2))) {
         const reversing = speed > 6 && hv.dot(wish) < -.3 * speed * amount;
         if (reversing && this.sinceLand > .1 && this.moveTime > .25) { this.events.push('skid'); this.moveTime = 0; }
         const target = T.runSpeed * amount * (this.crouching ? .35 : 1);
