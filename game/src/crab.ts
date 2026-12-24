@@ -18,7 +18,7 @@ export class Crab {
   private t = 0; private clock = 0; private wait = 2; private bury = 1; private shy = 0; private walk = 0; private moving = 0; private v = new THREE.Vector3();
 
   /** Starts tucked away in `den`; `home` is where it potters about once it is out. */
-  constructor(private world: Tank, den: THREE.Vector3, private home: THREE.Vector3, private look = CLAY) {
+  constructor(private world: Tank, private den: THREE.Vector3, private home: THREE.Vector3, private look = CLAY) {
     this.pos.copy(den); this.pos.y = this.floor(den.x, den.y, den.z); this.yaw = Math.atan2(home.x - den.x, home.z - den.z);
     this.build();
   }
@@ -74,6 +74,8 @@ export class Crab {
     this.pos.copy(this.home); this.pos.y = this.floor(this.pos.x, this.home.y + 4, this.pos.z); this.goal.copy(this.pos); this.bury = 0; this.state = 'out';
     for (const c of this.shell) { c.done = c.mesh.visible = true; c.mesh.position.copy(c.home); c.mesh.scale.setScalar(c.size); }
   }
+  /** Back into the pot without a shell, for another go at finding the pieces. */
+  hide() { this.pos.set(this.den.x, this.floor(this.den.x, this.den.y, this.den.z), this.den.z); this.yaw = Math.atan2(this.home.x - this.den.x, this.home.z - this.den.z); this.bury = 1; this.state = 'hiding'; this.t = 0; for (const c of this.shell) c.done = c.mesh.visible = false; }
   settle(home: THREE.Vector3) { this.home = home.clone(); }
   /** Floats down to a new home. */
   glideTo(home: THREE.Vector3) { this.from.copy(this.pos); this.home = home.clone(); this.home.y = this.floor(home.x, home.y + 6, home.z); this.set('gliding'); }

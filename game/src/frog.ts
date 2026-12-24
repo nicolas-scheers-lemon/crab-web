@@ -5,6 +5,12 @@ export const FROG = 'Frog';
 export const FROG_HELLO = ['Ribbit.', 'Sorry. That slipped out. I am trying to be taken seriously here.', 'Yes, I am a frog. Yes, in an aquarium. No, I do not know either.', 'Up here is the nice part. Down there is the deep. I have been down once, by accident.', 'If you fall in, bounce on the jellyfish by the shipwreck. They go all the way back up. Hold jump to go higher.'];
 const CHATS = [['My cousins are cars.', 'Lovely family. We do not see them much any more.', 'They parked in the wrong place, and they all got toad.'], ['Everybody asks if I will turn into a prince.', 'I looked into it. The paperwork is terrible.'], ['You call that a jump? It is good. I am just a professional.'], ['The jellyfish do not mind being bounced on.', 'I asked. They said nothing, very calmly.'], ['I used to be a tadpole. All head, no plans.', 'Now I have legs, and still no plans.'], ['Ribbit.', '...That one was on purpose.']];
 export const frogChat = (n: number) => CHATS[n % CHATS.length];
+export const KEYS_START = ['Ribbit. No. No ribbit today. I have been ROBBED.', 'You see that Twingo over there? That is my cousin Renée.', 'I told you my cousins are cars. Nobody ever listens to the frog.', 'She does not start without her keys. And Harold has them.', 'Harold is a sea hare. Long ears, no manners, and very fast. For a slug.', 'He runs out of breath, though. Corner him, or jump ahead of him. And bring back those keys!'];
+const HINTS = [[['He is still up here with us. I can hear the jingling.', 'Do not run after him. Run to where he is GOING.'], ['When his ears drop, he is out of breath. That is your moment.']], [['Down the hole? With MY keys?', 'Jump in after him. I would come along, but I have a thing. All day.'], ['He is under the shelf. It is dark, he is purple. Follow the jingling.']], [['By the shipwreck, you say. Jump over the ship and cut him off.', 'Do not ask the captain for help. Eight arms, and he never lends a hand.'], ['Long jumps! Long jumps are faster than a slug. Write that down.']]];
+export const keysHint = (grabs: number, n: number) => HINTS[grabs][n % 2];
+export const KEYS_DONE = ['My keys! Ribbit! That one was on purpose.', 'Harold says sorry? Harold says that every year.', 'Right. Key in. Little turn. Come on, Renée...'];
+const RENEE = [['Renée has not said thank you yet.', 'She does not say much. More of a listener.'], ['You can jump on her roof. It is canvas. Very chic in 1993.', 'She has never complained.'], ['One flat tyre, and Harold swears it was not him.', 'She is not going anywhere anyway. We are in an aquarium.']];
+export const reneeChat = (n: number) => n % 2 ? frogChat(n >> 1) : RENEE[(n >> 1) % RENEE.length];
 const turn = (a: number, b: number, k: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 /** A frog that lives in the shallows and hops about when nobody needs it. */
 export class Frog {
@@ -18,7 +24,7 @@ export class Frog {
     // Squat body with a wide head, sitting up at the front
     mesh(new THREE.IcosahedronGeometry(1, 1).scale(.95, .72, 1.1), skin, this.body, 0, .85, -.15).rotation.x = -.35; mesh(new THREE.IcosahedronGeometry(1, 1).scale(1.05, .55, .75), skin, this.body, 0, 1.4, .5);
     mesh(new THREE.IcosahedronGeometry(1, 1).scale(.78, .55, .6), pale, this.body, 0, .85, .42); this.throat = mesh(new THREE.IcosahedronGeometry(.5, 1).scale(1.15, .7, .8), pale, this.body, 0, 1.12, .82);
-    mesh(new THREE.BoxGeometry(1.3, .05, .05), black, this.body, 0, 1.33, 1.2); for (const s of [-1, 1]) { mesh(new THREE.BoxGeometry(.4, .05, .05), black, this.body, s * .78, 1.38, 1.02).rotation.set(0, s * .9, s * .25); mesh(new THREE.BoxGeometry(.06, .05, .04), black, this.body, s * .14, 1.62, 1.17); }
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(.06, .05, .04), black, this.body, s * .14, 1.62, 1.17); // nostrils
     for (const [px, py, pz, r] of [[.35, 1.52, -.45, .2], [-.3, 1.42, -.7, .24], [.1, 1.2, -1.05, .16]]) mesh(new THREE.IcosahedronGeometry(r, 0).scale(1, .5, 1), dark, this.body, px, py, pz);
     for (const s of [-1, 1]) {
       mesh(new THREE.IcosahedronGeometry(.36, 1), skin, this.body, s * .56, 1.86, .55); mesh(new THREE.IcosahedronGeometry(.29, 1), white, this.body, s * .6, 1.92, .7); mesh(new THREE.BoxGeometry(.3, .12, .08), black, this.body, s * .62, 1.92, .96);

@@ -9,11 +9,11 @@ export class Fx {
     for (let i = 0; i < 220; i++) { this.p.push({ pos: new THREE.Vector3(), vel: new THREE.Vector3(), life: 0, max: 1, size: 0, bubble: true }); this.mesh.setColorAt(i, new THREE.Color(0xffffff)); }
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(.62, 10), new THREE.MeshBasicMaterial({ color: 0x1a1208, transparent: true, opacity: .45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); this.group.add(this.shadow);
   }
-  emit(at: THREE.Vector3, count: number, bubble: boolean, spread = 3) {
+  emit(at: THREE.Vector3, count: number, bubble: boolean, spread = 3, color = bubble ? 0xdcffc8 : 0xe8d6a6, big = 1) {
     const r = () => Math.random() - .5;
     for (let k = 0; k < count; k++) {
       const i = this.i++ % this.p.length, p = this.p[i]; p.pos.copy(at).add(new THREE.Vector3(r() * .7, r() * .2, r() * .7)); p.vel.set(r() * spread, bubble ? 1 + Math.random() * 2 : Math.random() * 2, r() * spread);
-      p.life = p.max = bubble ? .8 + Math.random() * 1.4 : .35 + Math.random() * .3; p.size = bubble ? .05 + Math.random() * .1 : .12 + Math.random() * .16; p.bubble = bubble; this.mesh.setColorAt(i, new THREE.Color(bubble ? 0xdcffc8 : 0xe8d6a6));
+      p.life = p.max = bubble ? .8 + Math.random() * 1.4 : .35 + Math.random() * .3; p.size = big * (bubble ? .05 + Math.random() * .1 : .12 + Math.random() * .16); p.bubble = bubble; this.mesh.setColorAt(i, new THREE.Color(color));
     }
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
   }

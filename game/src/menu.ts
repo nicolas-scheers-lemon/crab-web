@@ -8,12 +8,13 @@ export class Menu {
     this.box.addEventListener('cancel', e => { e.preventDefault(); if (performance.now() - this.opened > 300) this.back(); }); // one press of Esc can both free the mouse and arrive here
     this.box.addEventListener('close', () => { (document.activeElement as HTMLElement | null)?.blur(); this.onToggle(false); });
   }
+  /** Set while a finished quest is being played again. */ timed = () => false; onStop = () => {};
   get open() { return this.box.open; }
   show(asking = false) { if (this.open) return; this.opened = performance.now(); this.held = true; this.asking = false; this.label(); document.exitPointerLock?.(); this.box.showModal(); this.ask(asking); this.straight = asking; this.onToggle(true); }
   close() { if (this.open) this.box.close(); }
   private straight = false; // opened right on the question, from the title screen
   private back() { if (this.asking && !this.straight) this.ask(false); else this.close(); }
-  private label() { $('menu-sound').textContent = `Sound: ${this.sound.muted ? 'off' : 'on'}`; }
+  private label() { $('menu-stop').hidden = !this.timed(); $('menu-stop').onclick = () => { this.close(); this.onStop(); }; $('menu-sound').textContent = `Sound: ${this.sound.muted ? 'off' : 'on'}`; }
   private ask(on: boolean) { const was = this.asking; this.asking = on; $('menu-main').hidden = on; $('menu-ask').hidden = !on; $(on ? 'menu-keep' : was ? 'menu-new' : 'menu-continue').focus(); }
   /** Up and down, (A) to choose, (B) to go back. */
   update() {

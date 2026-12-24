@@ -4,12 +4,15 @@ import { rng, sway, time } from './world';
 import { BubbleStream } from './bubbles';
 import { Fish } from './fish';
 import { clearView } from './seethrough';
+import { Twingo } from './twingo';
+import { Lobster, TUB } from './lobster';
 const W = 60, D = 34, TOP = 68, NX = 48, NZ = 28; // half width, half depth, glass height, grid cells
 const smooth = (a: number, b: number, v: number) => THREE.MathUtils.smoothstep(v, a, b);
-const HOSE = { x: -44, z: 33 }, HOLE = { x: -20, z: 4, r: 9 }, CHEST = { x: -23.5, z: 4 }, STACK = { x: 31, z: -14 };
-export const JELLY_STAIR = [[17, 5, 28.5], [20.5, 12.5, 24], [18, 20, 19], [22, 27.5, 14], [19, 34.5, 9]];
+export const HOLE = { x: -20, z: 4, r: 9 }; const HOSE = { x: -44, z: 33 }, CAR = { x: -42, z: 2, yaw: .75 }, CHEST = { x: -23.5, z: 4 }, STACK = { x: 31, z: -14 };
+export const JELLY_STAIR = [[17, 5, 28.5], [20.5, 12.5, 24], [18, 20, 19], [22, 27.5, 14], [19, 34.5, 9], [22, 42, 14.5], [18, 49.5, 19], [21.5, 56, 24]]; // the first five reach the shelf, the rest go on to the surface
+export interface Jelly { root: THREE.Group; bell: THREE.Mesh; at: THREE.Vector3; drift: number; dent: number }
 /** How far inside the rock shelf a point is. Negative over the open water and over the hole. */
-function inShelf(x: number, z: number) {
+export function inShelf(x: number, z: number) {
   const a = Math.atan2(x - HOLE.x, z - HOLE.z);
   return Math.min(13 + 4.5 * Math.sin(z * .13 + 1) + 2 * Math.sin(z * .37) - x, Math.hypot(x - HOLE.x, z - HOLE.z) - HOLE.r - Math.sin(a * 3) * 1.1);
 }
@@ -34,8 +37,9 @@ export class Reef extends Tank {
   abyss = { sky: new THREE.Color(0x86b4ee), ground: new THREE.Color(0x2c4a78), sun: new THREE.Color(0xb4dcff), fog: new THREE.Color(0x125a86) };
   bubbles = [new THREE.Vector3(50, 1, -26), new THREE.Vector3(-52, 1, 10), new THREE.Vector3(-34, 41, -22)];
   deck = new THREE.Matrix4(); // where the shipwreck lies, for whoever lives on it
-  column = { x: CHEST.x, z: CHEST.z, y: 1.6, top: 46.5 }; private stream: BubbleStream; private lid = new THREE.Group(); private clock = 0; private fish: Fish; private shafts: THREE.MeshBasicMaterial[] = []; private jellies: { root: THREE.Group; bell: THREE.Mesh; at: THREE.Vector3; drift: number; dent: number }[] = [];
+  column = { x: CHEST.x, z: CHEST.z, y: 1.6, top: 46.5 }; private stream: BubbleStream; private lid = new THREE.Group(); private clock = 0; private fish: Fish; private shafts: THREE.MeshBasicMaterial[] = []; jellies: Jelly[] = []; /** Told which jellyfish somebody bounced on. */ onJelly: (j: Jelly) => void = () => {};
   private v = new THREE.Vector3();
+  twingo: Twingo; lobster: Lobster; private carAt = new THREE.Matrix4();
   constructor() {
     super(); const { solids, leafs } = this;
     const stone = () => lambert(0x6d6a86, { side: THREE.DoubleSide }), deepRock = lambert(0x565a80, { side: THREE.DoubleSide }), sand = lambert(0xf6e2ae, { side: THREE.DoubleSide }), bed = lambert(0x8f9fd0);
@@ -69,7 +73,13 @@ export class Reef extends Tank {
     this.lid.position.set(CHEST.x, cy + 1.8, CHEST.z - 1.4); const top = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 4.4, 8, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).translate(0, 0, 1.4), lambert(0xb06a3c, { side: THREE.DoubleSide })); top.castShadow = true; this.lid.add(top); this.group.add(this.lid);
     this.stream = new BubbleStream(this.column.top - cy - 1.6, 1.75, 77); this.stream.points.position.set(CHEST.x, cy + 1.6, CHEST.z); this.group.add(this.stream.points);
     solids.push(this.hose.geometry); this.group.add(this.hose.group);
-    this.bake(); this.boxWater(glass, W, D, TOP, 0x0b4f8e, 0x9af4ea); this.decorate(); this.light(); this.fish = new Fish(); this.group.add(this.fish.group);
+    this.bake(); this.twingo = this.park(); this.lobster = new Lobster(seabed(TUB.x, TUB.z)); this.group.add(this.lobster.root); this.boxWater(glass, W, D, TOP, 0x0b4f8e, 0x9af4ea); this.decorate(); this.light(); this.fish = new Fish(); this.group.add(this.fish.group);
+    solids.push(this.twingo.solid, this.lobster.solid); this.bake(); // once more, now with the car and the hot tub: baking them earlier would have moved every plant
+  }
+  /** Parks the car level with the sand under its wheels. */
+  private park() {
+    const s = Math.sin(CAR.yaw), c = Math.cos(CAR.yaw), at = (f: number, r: number) => new THREE.Vector3(CAR.x + s * f + c * r, shelfTop(CAR.x + s * f + c * r, CAR.z + c * f - s * r), CAR.z + c * f - s * r), a = at(2.4, 0), b = at(-2.4, 0), l = at(0, 1.7), r = at(0, -1.7);
+    const z = a.clone().sub(b).normalize(), x = l.sub(r).normalize(), y = z.clone().cross(x).normalize(); x.crossVectors(y, z); this.carAt.makeBasis(x, y, z).setPosition(a.add(b).multiplyScalar(.5)); const car = new Twingo(this.carAt); this.group.add(car.root); return car;
   }
   /** The rock between the two halves: a grid of triangles, each cut exactly where the shelf ends. */
   private shelf(sand: THREE.Material, stone: THREE.Material) {
@@ -107,7 +117,7 @@ export class Reef extends Tank {
       const im = new THREE.InstancedMesh(g, m, n); let i = 0, guard = 0; while (i < n && guard++ < n * 25) {
         const a = where(); if (!a || Math.abs(a[0]) > W - 1.5 || Math.abs(a[1]) > D - 1.5) continue; const [x, z] = a; if (high && inShelf(x, z) < 1.5) continue;
         const want = high ? shelfTop(x, z) : seabed(x, z), h = this.groundBelow(p.set(x, want + 3, z), 5); if (!h || Math.abs(h.y - want) > .8) continue;
-        const k = size(); im.setMatrixAt(i, M.compose(p.set(x, h.y - .06, z), q.setFromEuler(e.set((r() - .5) * tilt, r() * 6.3, (r() - .5) * tilt)), s.set(k, k, k))); im.setColorAt(i, c.set(colors[Math.floor(r() * colors.length)])); i++;
+        const k = (high ? Math.hypot(x - CAR.x, z - CAR.z) < 4.6 : Math.hypot(x - TUB.x, z - TUB.z) < 5.4) ? size() * 0 : size(); im.setMatrixAt(i, M.compose(p.set(x, h.y - .06, z), q.setFromEuler(e.set((r() - .5) * tilt, r() * 6.3, (r() - .5) * tilt)), s.set(k, k, k))); im.setColorAt(i, c.set(colors[Math.floor(r() * colors.length)])); i++;
       } im.count = i; im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.group.add(im);
     };
     const any: Place = () => [(r() - .5) * W * 2, (r() - .5) * D * 2], near = (spots: number[][], spread: number): Place => () => { const a = spots[Math.floor(r() * spots.length)]; return [a[0] + (r() - .5) * spread, a[1] + (r() - .5) * spread]; }, two = { side: THREE.DoubleSide };
@@ -128,7 +138,7 @@ export class Reef extends Tank {
     // Rock teeth hanging from the shelf
     const teeth: number[] = []; for (let k = 0, guard = 0; k < 46 && guard++ < 900;) { const x = (r() - .5) * W * 2, z = (r() - .5) * D * 2; if (inShelf(x, z) < 4 || Math.abs(z) > D - 3 || Math.abs(x) > W - 3) continue; const y = shelfUnder(x, z) + 1.5, h = 3 + r() * 5, w = .6 + r() * 1.1; for (let j = 0; j < 5; j++) { const a = j * 1.2566, b = a + 1.2566; teeth.push(x + Math.sin(a) * w, y, z + Math.cos(a) * w, x, y - h, z, x + Math.sin(b) * w, y, z + Math.cos(b) * w); } k++; } this.mesh(geo(teeth), lambert(0x565a80, two));
     // Jellyfish. The first five make a stair from the seabed to the shelf and hardly drift
-    for (const [x, y, z, c, drift] of [[...JELLY_STAIR[0], 0xff9ae0, .5], [...JELLY_STAIR[1], 0x8fe8ff, .5], [...JELLY_STAIR[2], 0xc3a0ff, .5], [...JELLY_STAIR[3], 0xff9ae0, .5], [...JELLY_STAIR[4], 0x8fe8ff, .5], [-34, 7, -4, 0xff9ae0, 2.5], [-8, 13, -4, 0x8fe8ff, 2.5], [-32, 15, 18, 0xc3a0ff, 2.5], [48, 24, -22, 0x8fe8ff, 3], [-50, 11, -3, 0x8fe8ff, 2], [48, 10, 27, 0xffc27a, 1.5]]) {
+    for (const [x, y, z, c, drift] of [[...JELLY_STAIR[0], 0xff9ae0, .5], [...JELLY_STAIR[1], 0x8fe8ff, .5], [...JELLY_STAIR[2], 0xc3a0ff, .5], [...JELLY_STAIR[3], 0xff9ae0, .5], [...JELLY_STAIR[4], 0x8fe8ff, .5], [-34, 7, -4, 0xff9ae0, 2.5], [-8, 13, -4, 0x8fe8ff, 2.5], [-32, 15, 18, 0xc3a0ff, 2.5], [48, 24, -22, 0x8fe8ff, 3], [-50, 11, -3, 0x8fe8ff, 2], [48, 10, 27, 0xffc27a, 1.5], [...JELLY_STAIR[5], 0xffc27a, .5], [...JELLY_STAIR[6], 0xff9ae0, .5], [...JELLY_STAIR[7], 0x8fe8ff, .5]]) {
       const root = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .78, side: THREE.DoubleSide }), bell = new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 4, 0, 6.2832, 0, 1.7), m); root.add(bell); for (let k = 0; k < 6; k++) { const a = k * 1.047, t = new THREE.Mesh(new THREE.ConeGeometry(.12, 3.2 + (k % 2), 3).rotateX(Math.PI).translate(Math.sin(a) * .8, -1.6, Math.cos(a) * .8), m); root.add(t); } this.group.add(root); this.jellies.push({ root, bell, at: new THREE.Vector3(x, y, z), drift, dent: 0 });
     }
   }
@@ -139,8 +149,12 @@ export class Reef extends Tank {
       g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const m = new THREE.MeshBasicMaterial({ color: 0xcff6ff, vertexColors: true, transparent: true, opacity: k, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), o = new THREE.Mesh(g, m); o.position.set(x + 6, H / 2 + 3, z); o.renderOrder = 4; m.userData.k = k; this.shafts.push(m); this.group.add(o);
     }
   }
+  /** The jellyfish that lead up to the surface, lowest first. */
+  get stair() { return JELLY_STAIR.map(([x, y, z]) => this.jellies.find(j => j.at.x === x && j.at.y === y && j.at.z === z)!); }
   lift(p: THREE.Vector3) { const c = this.column; return Math.hypot(p.x - c.x, p.z - c.z) < 2.1 && p.y > c.y - 1 && p.y < c.top + .5 ? c : null; }
-  bounce(p: THREE.Vector3) { const j = this.jellies.find(o => { const y = p.y - o.root.position.y; return y > .2 && y < 1.75 && Math.hypot(p.x - o.root.position.x, p.z - o.root.position.z) < 2.7; }); if (j) j.dent = 1; return !!j; }
+  bounce(p: THREE.Vector3) { const j = this.jellies.find(o => { const y = p.y - o.root.position.y; return y > .2 && y < 1.75 && Math.hypot(p.x - o.root.position.x, p.z - o.root.position.z) < 2.7; }); if (j) { j.dent = 1; this.onJelly(j); } return !!j || this.roof(p); }
+  /** Once the car runs, its canvas roof is pulled tight: a trampoline. The metal around it is not. */
+  private roof(p: THREE.Vector3) { const t = this.twingo; if (!t.running) return false; t.root.worldToLocal(this.v.copy(p)); if (Math.abs(this.v.x) > 1.35 || this.v.z > .5 || this.v.z < -3.15 || this.v.y < t.roof - .3 || this.v.y > t.roof + .35) return false; t.dent = 1; return true; }
   /** The water gets thicker further down, so the room outside fades to blue. */
   murk = 0; setInside(k: number) { this.water.opacity = .27 + (.32 + .24 * this.murk) * k; }
   /** 0 in the shallows, 1 at the bottom. */
@@ -152,6 +166,6 @@ export class Reef extends Tank {
       const b = Math.sin(t * 1.6 + i * 1.7), d = j.drift; j.dent = Math.max(0, j.dent - dt * 1.6); const hit = j.dent * Math.cos((1 - j.dent) * 14); // squashed, then wobbles
       j.root.position.copy(j.at).add(this.v.set(Math.sin(t * .17 + i) * d, Math.sin(t * .4 + i * 2) * Math.min(1, d) * .8 + b * .2 - hit * .9, Math.cos(t * .14 + i) * d)); j.bell.scale.set(1.25 * (1 - b * .1 + hit * .35), 1.1 * (1 + b * .14 - hit * .5), 1.25 * (1 - b * .1 + hit * .35));
     });
-    this.fish.update(time.value);
+    this.fish.update(time.value); this.twingo.update(dt);
   }
 }

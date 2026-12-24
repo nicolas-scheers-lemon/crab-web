@@ -89,6 +89,7 @@ export class Castle extends Tank {
     const kelp: number[] = []; for (let y = 0; y < 18; y += 1.5) { const x = Math.sin(y * .5) * .3, x2 = Math.sin((y + 1.5) * .5) * .3, w = .5 * (1 - y / 20), w2 = .5 * (1 - (y + 1.5) / 20); kelp.push(x - w, y, 0, x + w, y, 0, x2 + w2, y + 1.5, 0, x - w, y, 0, x2 + w2, y + 1.5, 0, x2 - w2, y + 1.5, 0); }
     scatter(strip(kelp), sway(lambert(0xffffff, { side: THREE.DoubleSide, emissive: 0x0c3a28 }), .03), 34, [[30, -17], [-28, 14], [-21, -17], [30, -3]], () => .6 + r() * .8, [0x2fae7a, 0x49c98a, 0x238f74], .05);
   }
+  turnOff(i: number) { const t = this.taps[i], c = this.columns[i]; t.on = false; t.spin = 0; t.paint.color.set(0xff4d3d); t.paint.emissive.set(0x5a0f08); t.arrow.visible = true; c.power = 0; c.stream.update(0); }
   /** Returns which tap was just turned on, or -1. */
   touch(chest: THREE.Vector3) { const i = this.taps.findIndex(t => !t.on && t.at.distanceToSquared(chest) < 5.3); if (i >= 0) this.turnOn(i); return i; }
   turnOn(i: number, atOnce = false) { const t = this.taps[i]; t.on = true; t.paint.color.set(0x4be0b0); t.paint.emissive.set(0x0c5a40); t.arrow.visible = false; if (atOnce) this.columns[i].power = 1; else t.spin = 14; }

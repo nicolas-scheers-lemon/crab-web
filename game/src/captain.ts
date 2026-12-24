@@ -7,7 +7,7 @@ export const captainChat = (n: number) => CHATS[n % CHATS.length];
 const turn = (a: number, b: number, k: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 /** An octopus at the wheel of the wreck. Everything is built in the ship's own tilted frame. */
 export class Captain {
-  root = new THREE.Group(); pos = new THREE.Vector3(); state = 'out' as const; talking = false; news = false;
+  root = new THREE.Group(); pos = new THREE.Vector3(); state = 'out' as const; talking = false; news = false; /** Set while the first mate shouts orders: which way the wheel goes. */ helm: number | null = null;
   private me = new THREE.Group(); private head = new THREE.Group(); private wheel = new THREE.Group(); private wheelAt = new THREE.Vector3(); private arms: THREE.Group[][] = []; private lids: THREE.Mesh; private marker = new THREE.Group(); private flame: THREE.Mesh;
   private yaw = Math.PI / 2; private clock = 0; private v = new THREE.Vector3();
   constructor(deck: THREE.Matrix4, x: number, y: number, z: number) {
@@ -36,8 +36,8 @@ export class Captain {
   }
   push(p: THREE.Vector3) { if (p.y > this.pos.y + 3 || p.y < this.pos.y - 2.6) return; for (const [c, r] of [[this.pos, 1.75], [this.wheelAt, 1]] as const) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d < r && d > 1e-3) { p.x += dx * (r - d) / d; p.z += dz * (r - d) / d; } } }
   update(dt: number, player: THREE.Vector3) {
-    this.clock += dt; const t = this.clock, near = this.talking || this.pos.distanceTo(player) < 7; this.root.worldToLocal(this.v.copy(player)).sub(this.me.position);
-    this.yaw = turn(this.yaw, near ? Math.atan2(this.v.x, this.v.z) : Math.PI / 2, 1 - Math.exp(-4 * dt)); this.me.rotation.y = this.yaw; const steer = near ? 0 : Math.sin(t * .8); this.wheel.rotation.z += (steer * .9 - this.wheel.rotation.z) * (1 - Math.exp(-3 * dt));
+    this.clock += dt; const t = this.clock, near = this.talking || this.helm === null && this.pos.distanceTo(player) < 7; this.root.worldToLocal(this.v.copy(player)).sub(this.me.position);
+    this.yaw = turn(this.yaw, near ? Math.atan2(this.v.x, this.v.z) : Math.PI / 2, 1 - Math.exp(-4 * dt)); this.me.rotation.y = this.yaw; const steer = this.helm !== null ? this.helm * 2.4 : near ? 0 : Math.sin(t * .8); this.wheel.rotation.z += (steer * .9 - this.wheel.rotation.z) * (1 - Math.exp(-3 * dt));
     const breath = Math.sin(t * 1.8) * .035 + (this.talking ? Math.sin(t * 10) * .02 : 0); this.head.scale.set(1 - breath * .6, 1 + breath, 1 - breath * .6); this.head.rotation.z = Math.sin(t * .9) * .05; this.lids.visible = t % 4.3 < .13; this.flame.scale.setScalar(1 + Math.sin(t * 9) * .06);
     this.arms.forEach((c, i) => {
       const front = i === 0 || i === 7, up = front ? (near ? (this.talking ? 1 : .35) : 1) : 0, w = Math.sin(t * 1.4 + i * .9); // the two front arms hold the wheel, or wave about while talking

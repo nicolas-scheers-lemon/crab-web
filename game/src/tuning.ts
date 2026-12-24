@@ -11,7 +11,8 @@ export const defaults = {
   jellyBounce: 21, jellyHigh: 25,
   pixelSize: 2.5,
   sparkSeconds: 10,
-  snapPoints: 15, aimHelp: .45, aimSpeed: .7,
+  snapPoints: 15, snipsPoints: 40, orderPoints: 20, aimHelp: .45, aimSpeed: .7,
+  thiefSpeed: 12.5, thiefBreath: 8, thiefDodge: .15, thiefRest: 1.8,
 };
 const KEY = 'little-tank.tuning';
 export const T = { ...defaults };
@@ -34,7 +35,8 @@ export function makeTuningPanel(startOver: () => void, replayNight: () => void, 
   const c = g.addFolder('Camera and look');
   add(c, 'cameraDistance', 5, 25); add(c, 'cameraFollow', 0, 6); add(c, 'lookSensitivity', .2, 3); add(c, 'invertY'); add(c, 'pixelSize', 1, 6);
   add(g.addFolder('Night quest'), 'sparkSeconds', 5, 30).step(.5);
-  const sh = g.addFolder('Shooting'); add(sh, 'snapPoints', 5, 30).step(1); add(sh, 'aimHelp', 0, 2); add(sh, 'aimSpeed', .2, 1.5);
+  const sh = g.addFolder('Shooting'); add(sh, 'snapPoints', 5, 30).step(1); add(sh, 'snipsPoints', 5, 60).step(1); add(sh, 'orderPoints', 5, 60).step(1); add(sh, 'aimHelp', 0, 2); add(sh, 'aimSpeed', .2, 1.5);
+  const th = g.addFolder('Chasing Harold'); add(th, 'thiefSpeed', 5, 20); add(th, 'thiefBreath', 1, 12); add(th, 'thiefDodge', 0, 1); add(th, 'thiefRest', .5, 5);
   // Save only what was changed, so new defaults still reach everything else
   g.onChange(() => localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(Object.entries(T).filter(([k, v]) => v !== defaults[k as keyof typeof defaults])))));
   const act = {
