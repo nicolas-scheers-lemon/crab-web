@@ -62,6 +62,13 @@ export default function Home() {
           >
             Look at my videos
           </Link>
+          {/* The game needs a keyboard or gamepad, so phones do not get the link. */}
+          <a
+            href="/game"
+            className="hidden md:block float-right text-sand-300 dark:text-white font-mono"
+          >
+            Play A Crustacean&apos;s Life
+          </a>
         </div>
       </footer>
     </div>

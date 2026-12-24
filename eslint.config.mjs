@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The game has its own setup, and public/game is its build output.
+    "game/**",
+    "public/game/**",
   ]),
 ]);
 

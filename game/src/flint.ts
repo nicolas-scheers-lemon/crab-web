@@ -1,0 +1,11 @@
+/** Everything Clay's cousin Flint says, plus Clay's lines about Flint. */
+export const FLINT = 'Flint';
+export const SHOUT = ['HEY! Down there! Are you the shrimp Clay wrote about?', 'I\'m Flint! Clay\'s cousin! I climbed all the way up here, and nobody else has EVER done that!', '...', 'I can\'t get down.',
+  'There are three taps. Turn one and you get bubbles, and bubbles lift you! The first is on the toy bricks. HURRY! I mean, no rush!'];
+export const RESCUED = ['You made it! I wasn\'t scared. I was guarding the flag.', 'So... those bubbles go DOWN as well, do they? Gently?', 'Right. I\'ll go first. To check it\'s safe. For you.', 'Don\'t tell Clay I had my eyes shut!'];
+export const LANDED = ['Ground! Lovely, flat ground!', 'You climbed all that just to fetch me? That\'s... actually very brave. Braver than me. Slightly.', 'Come and use the castle whenever you like. And say hello to Clay. Say I looked heroic.'];
+const CHATS = [['I\'m thinking of climbing something else tomorrow.', 'Something shorter.'], ['Clay carries a whole house around. I don\'t need one. I\'ve got CLAWS.', 'Don\'t tell Clay, but the house does look cosy.'], ['Ride the tall bubbles again! I\'ll watch from here.', 'From the ground. Where I live now.'], ['Clay hides from everything. I climb everything.', 'We both end up stuck. It runs in the family.']];
+export const flintChat = (n: number) => CHATS[n % CHATS.length];
+export const INVITE = ['I had a letter from my cousin Flint! Flint lives in the tank next door.', 'It says: "Climbed the castle. Everything is fine. Please send help."', 'Hmm. I don\'t think everything is fine.', 'I\'ve taken the cap off the green hose, over by the glass. It goes all the way there. Would you have a look?'];
+export const DEEP_INVITE = ['I found something bigger than the castle. MUCH bigger.', 'There\'s a sunny bit on top, then a hole, and then it just keeps going DOWN.', 'I looked over the edge. Once. Then I came straight home.', 'I took the cap off the yellow hose. You go first! I\'ll guard the castle.'];
+export const NEWS_FROM_FLINT = ['You found Flint? Stuck on top of the castle?', 'Flint climbs, I hide. That\'s what you get with one regular crab and one hermit in the family.', 'Heroic, was it? Eyes shut the whole way down, I bet.', 'Thank you for looking after my family. You\'re part of it now, you know.'];
