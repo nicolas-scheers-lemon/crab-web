@@ -14,7 +14,7 @@ export const STARS = ['babies', 'floor', 'concert', 'sneak', 'case'] as const; t
 /** What the hotel needs from the rest of the game. */
 export interface Game {
   story: Story; player: Player; follow: FollowCamera; say: (s: string) => void; sound: (s: string) => void; chime: (n: number) => void; puff: (at: THREE.Vector3, n: number, color?: number) => void; save: () => void; kick: (v: number) => void; wear: (hat: number) => void;
-  show: (at: THREE.Vector3, from: THREE.Vector3, seconds: number) => void; talk: (name: string, lines: string[], done: () => void, options: Option[], at: number) => void; /** Closes the view, does this, and opens it again. */ blink: (then: () => void) => void;
+  show: (at: THREE.Vector3, from: THREE.Vector3, seconds: number) => void; talk: (name: string, lines: string[], done: () => void, options: Option[], at: number) => void; /** Closes the view, does this, and opens it again. */ blink: (then: () => void) => void; /** The closing picture. */ goodbye: () => void;
   run: () => { quest: Quest; time: number } | null; stopRun: () => void; finish: (q: Quest) => string[]; first: (q: Quest) => void; offer: (chat: string[], ask: string, q: Quest) => [string[], Option[]]; notNow: Option;
 }
 const v = new THREE.Vector3(), w = new THREE.Vector3();
@@ -82,7 +82,7 @@ export class Stay {
   }
   private talkDame() {
     const s = this.g.story, missing = STARS.filter(q => s[q] < 2 && this.g.run()?.quest !== q);
-    if (this.ball) return this.speak(this.dame, say.DAME_PARTY, () => {}, [{ label: 'Keep dancing', pick: () => {} }, { label: 'Good night', pick: () => this.g.blink(() => this.endBall()) }], 0);
+    if (this.ball) return this.speak(this.dame, say.DAME_PARTY, () => {}, [{ label: 'Keep dancing', pick: () => {} }, { label: 'Good night', pick: () => this.g.blink(() => { this.endBall(); this.g.goodbye(); }) }], 0);
     if (!s.dame) return this.speak(this.dame, say.DAME_HELLO, () => { s.dame = 1; this.g.sound('bell'); this.g.say('win back five stars for the Grand Hotel'); this.look(); });
     if (missing.length) return this.speak(this.dame, say.dameHint(missing, this.count('dame')));
     if (this.g.run()) return this.speak(this.dame, say.DAME_AGAIN(this.count('dame')));

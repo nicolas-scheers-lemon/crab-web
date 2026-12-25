@@ -5,12 +5,13 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#2b2030;font-family:ui-monospace,Menlo,monospace;color:#f6e64a}
 canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .ui{position:fixed;pointer-events:none;text-shadow:2px 2px 0 #1c2a10}
-#title{left:0;right:0;top:9%;text-align:center;transition:opacity .5s}
-#title h1{font-size:clamp(22px,3.6vw,44px);letter-spacing:.4em;line-height:1.5;margin:0 0 10px;padding-left:.4em;font-weight:700}
-#title .word{display:inline-block;white-space:nowrap}#title .word span{display:inline-block;animation:bob 2.2s ease-in-out infinite}
-#title p{margin:0;letter-spacing:.2em;font-size:14px}
+#title,#thanks{left:0;right:0;top:9%;text-align:center;transition:opacity .5s}
+#thanks{top:6%;opacity:0;visibility:hidden}body.thanks #thanks{opacity:1;visibility:visible}body.thanks.playing #hud,body.thanks.playing #help.on,body.thanks #prompt{opacity:0}body.thanks #msg{top:auto;bottom:14%}#thanks-hint{transition:opacity .6s}#thanks #thanks-hint{position:fixed;left:0;right:0;bottom:5%}
+#title h1,#thanks h1{font-size:clamp(22px,3.6vw,44px);letter-spacing:.4em;line-height:1.5;margin:0 0 10px;padding-left:.4em;font-weight:700}
+#title .word,#thanks .word{display:inline-block;white-space:nowrap}#title .word span,#thanks .word span{display:inline-block;animation:bob 2.2s ease-in-out infinite}
+#title p,#thanks p{margin:0;letter-spacing:.2em;font-size:14px}
 @keyframes bob{50%{transform:translateY(-7px) rotate(4deg)}}
-@media (prefers-reduced-motion:reduce){#title .word span{animation:none}}
+@media (prefers-reduced-motion:reduce){#title .word span,#thanks .word span{animation:none}}
 #hud{left:22px;top:18px;font-size:20px;opacity:0;transition:opacity .5s}
 #help{left:22px;bottom:18px;font-size:13px;line-height:1.7;color:#f3f7d8;opacity:0;transition:opacity .5s}
 #help b{color:#f6e64a;font-weight:700}
@@ -41,6 +42,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:0}button:focus-visible
 </style></head><body>
 <canvas id="game"></canvas>
 <div id="title" class="ui"><h1 aria-label="A Crustacean’s Life"></h1><p id="title-hint">press space, click, or (A)</p><button id="title-new" class="small" hidden>new game</button></div>
+<div id="thanks" class="ui"><h1 aria-label="Thank you for playing"></h1><p>there is cucumber for everyone</p><p id="thanks-hint">press space, click, or (A)</p></div>
 <div id="hud" class="ui"><div id="hud-text"></div><div id="hud-time"></div><div id="spark-box"><div id="spark"></div></div></div>
 <div id="help" class="ui on"><b>WASD / ZQSD / arrows</b> move &nbsp; <b>mouse</b> look (click to capture)<br>
 <b>Space</b> jump, again for double jump, hold to flutter<br>

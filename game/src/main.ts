@@ -6,6 +6,7 @@ import { HOLE, Reef } from './reef';
 import { Hotel } from './hotel';
 import { STARS, Stay } from './stay';
 import { INVITATION } from './staff';
+import { Thanks } from './thanks';
 import { deerstalker, tiara, type Guest } from './guests';
 import { CAPTAIN, CAPTAIN_HELLO, Captain, captainChat } from './captain';
 import { LOOK_DONE, LOOK_START, Lookout, bicorn, lookHint } from './lookout';
@@ -43,7 +44,7 @@ import { ASK, TITLES, clock, timeLines, type Quest } from './replay';
 const $ = (id: string) => document.getElementById(id)!;
 const canvas = $('game') as HTMLCanvasElement;
 let letter = 0; // each word stays whole when the title wraps
-$('title').querySelector('h1')!.innerHTML = 'A CRUSTACEAN’S LIFE'.split(' ').map(w => `<span class="word">${[...w].map(c => `<span style="animation-delay:${letter++ * -.23}s">${c}</span>`).join('')}</span>`).join(' ');
+for (const [id, words] of [['title', 'A CRUSTACEAN’S LIFE'], ['thanks', 'THANK YOU FOR PLAYING']]) $(id).querySelector('h1')!.innerHTML = words.split(' ').map(w => `<span class="word">${[...w].map(c => `<span style="animation-delay:${letter++ * -.23}s">${c}</span>`).join('')}</span>`).join(' ');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false }); renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x5a4654); const fog = new THREE.Fog(0x7fcc42, 25, 120); scene.fog = fog;
@@ -52,7 +53,7 @@ const sky = new THREE.HemisphereLight(0xeaffd0, 0x7a6550, 1.7); scene.add(sky);
 const sun = new THREE.DirectionalLight(0xfff0dc, 2.5); sun.position.set(34, 90, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 20, far: 150 }); sun.shadow.bias = -.0008; sun.shadow.normalBias = .06; scene.add(sun, sun.target);
 
-const home = new World(), castle = new Castle(), reef = new Reef(), hotel = new Hotel(), room = new Room(), player = new Player(home), shrimp = new Shrimp(), follow = new FollowCamera(home), fx = new Fx(), sound = new Sound(), music = new Music(), input = new Input(canvas), post = new Post(renderer);
+const home = new World(), castle = new Castle(), reef = new Reef(), hotel = new Hotel(), room = new Room(), player = new Player(home), shrimp = new Shrimp(), follow = new FollowCamera(home), fx = new Fx(), sound = new Sound(), music = new Music(), input = new Input(canvas), post = new Post(renderer), thanks = new Thanks();
 let world: Tank = home; // the tank the shrimp is in
 const potAt = (d: number) => home.pot.base.clone().addScaledVector(home.pot.dir, d);
 const crab = new Crab(home, potAt(1.9), potAt(12.5)), flint = new Crab(castle, castle.flintTop.clone().setY(38), castle.flintTop.clone(), FLINT_LOOK), chef = new Chef(castle, 15.2, 7.2, 13.2, 9.2), dialogue = new Dialogue(() => sound.play('voice'));
@@ -96,9 +97,11 @@ const HOSES: { from: Level; to: Level; hose: Hose; yaw: number }[] = [
   { from: 1, to: 2, hose: home.hose, yaw: Math.atan2(-14, -2.5) }, { from: 2, to: 1, hose: castle.hose, yaw: castle.spawnYaw - Math.PI },
   { from: 2, to: 3, hose: castle.deepHose, yaw: 1.35 - Math.PI }, { from: 3, to: 2, hose: reef.hose, yaw: reef.spawnYaw - Math.PI },
   { from: 3, to: 4, hose: reef.grandHose, yaw: reef.spawnYaw - Math.PI }, { from: 4, to: 3, hose: hotel.hose, yaw: hotel.spawnYaw - Math.PI }];
+/** The end of the ball, whichever way you leave it. */
+function goodbye() { $('msg').style.opacity = '0'; msgTimer = 0; thanks.open(); }
 /** Switches tank. The shrimp comes out of the hose that leads back to `via`, or starts at the usual spot. */
 function enter(level: Level, via: Level | boolean) {
-  if (world === hotel) stay.leave(); world = [home, castle, reef, hotel][level - 1]; player.world = follow.world = world; story.level = level; here = 0;
+  if (world === hotel) { if (stay.ball) goodbye(); stay.leave(); } world = [home, castle, reef, hotel][level - 1]; player.world = follow.world = world; story.level = level; here = 0;
   home.group.visible = crab.root.visible = night.group.visible = level === 1; castle.group.visible = flint.root.visible = level === 2; reef.group.visible = level === 3; hotel.group.visible = level === 4;
   // The big tank stands in a bigger room, and needs shadows that cover all of it
   const big = level >= 3, half = big ? 74 : 42, size = big ? 4096 : 2048; room.group.scale.setScalar(big ? 1.5 : 1); room.group.rotation.y = level === 2 ? Math.PI * .5 : 0; room.group.position.y = big ? 1.8 : level === 2 ? .3 : 0;
@@ -116,6 +119,7 @@ function start(glance = false) {
   if (glance && world === home && !story.met) { const { base, dir } = home.pot; show(base.clone().addScaledVector(dir, 4).setY(5.6), base.clone().addScaledVector(dir, 25).setY(9), 3.4); }
   playing = true; document.body.classList.add('playing'); sound.unlock(); player.respawn(); follow.reset(player); }
 input.onKey = code => {
+  if (thanks.on && code !== 'Escape' && code !== 'KeyM') return;
   if (code === 'Escape') { if (menu.open) menu.close(); else menu.show(); }
   if (code === 'KeyT' && tuning) { if (gui._hidden) { gui.show(); document.exitPointerLock?.(); } else gui.hide(); }
   if (code === 'KeyH') $('help').classList.toggle('on');
@@ -224,7 +228,7 @@ function talkCaptain() {
 }
 // ---- The Grand Hotel ----
 const stay: Stay = new Stay(hotel, { story, player, follow, say: s => say(s), sound: s => sound.play(s), chime: n => sound.chime(n), puff: (at, n, color) => fx.emit(at, n, true, 5, color), save: () => save(), kick: n => shrimp.kick(n), wear: n => wear(n), show: (a, b, s) => show(a, b, s),
-  talk: (name, lines, done, options, at) => dialogue.start(name, lines, done, options, at), blink: then => { travel = .001; reset = then; }, run: () => run, stopRun: () => stopRun(), finish: q => finish(q), first: q => firstTry(q), offer: (chat, ask, q) => offer(chat, ask, q), notNow: { label: 'Not now', pick: () => {} } });
+  talk: (name, lines, done, options, at) => dialogue.start(name, lines, done, options, at), blink: then => { travel = .001; reset = then; }, goodbye: () => goodbye(), run: () => run, stopRun: () => stopRun(), finish: q => finish(q), first: q => firstTry(q), offer: (chat, ask, q) => offer(chat, ask, q), notNow: { label: 'Not now', pick: () => {} } });
 hotel.group.add(stay.group); stay.resume();
 /** After two quests in the big tank, a card arrives. */
 function invitation() {
@@ -434,9 +438,14 @@ function sailing(dt: number) {
 }
 let acc = 0, deepness = 0;
 function advance(dt: number) {
-  const song = !playing ? 0 : world === home && night.dark > .5 ? NIGHT_SONG : world === reef && (ride.active || orders.active) ? SAILOR_SONG : world === reef && range.active ? (range.level === 2 ? OUTLAW_SONG : SHOWDOWN_SONG) : world === hotel ? stay.party > .5 ? BALL_SONG : HOTEL_SONG : story.level;
+  const song = !playing ? 0 : thanks.on ? BALL_SONG : world === home && night.dark > .5 ? NIGHT_SONG : world === reef && (ride.active || orders.active) ? SAILOR_SONG : world === reef && range.active ? (range.level === 2 ? OUTLAW_SONG : SHOWDOWN_SONG) : world === hotel ? stay.party > .5 ? BALL_SONG : HOTEL_SONG : story.level;
   music.update(sound.context, song, sound.muted ? 0 : menu.open ? .35 : showdown.busy && !showdown.byOutlaw ? .12 : world === hotel && stay.on === 'concert' ? .04 : world === hotel && stay.on === 'sneak' ? .22 : 1); // softer behind the menu, and a tense hush when the sheriff draws
   input.poll(dt); if (menu.open) { menu.update(); player.ignorePresses(input); seenTalks = input.talks; seenPresses = input.presses; seenShots = input.shots; input.anyPress = false; return; }
+  if (thanks.on) {
+    if (msgTimer > 0 && (msgTimer -= dt) <= 0) $('msg').style.opacity = '0';
+    if (thanks.ready && !travel && (input.anyPress || input.talks !== seenTalks || input.presses !== seenPresses)) { travel = .001; reset = () => thanks.close(); }
+    player.ignorePresses(input); seenTalks = input.talks; seenPresses = input.presses; seenShots = input.shots; input.anyPress = false; if (travel) travelling(dt); thanks.update(dt, innerWidth / innerHeight); return;
+  }
   time.value += dt; room.update(dt); fx.update(dt);
   if (playing) here += dt; if (travel) travelling(dt);
   if (travel || peekTime > 0) { input.moveX = input.moveY = 0; input.jump = input.crouch = false; player.ignorePresses(input); }
@@ -467,6 +476,7 @@ function advance(dt: number) {
 }
 let last = performance.now();
 let manual = false;
-renderer.setAnimationLoop(() => { const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; if (!manual) advance(dt); post.render(scene, cam); });
+const draw = () => thanks.on ? post.render(thanks.scene, thanks.cam) : post.render(scene, cam);
+renderer.setAnimationLoop(() => { const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; if (!manual) advance(dt); draw(); });
 
-if (import.meta.env.DEV) Object.assign(window, { game: { stay, hotel, STARS, wear, lookout, ride, mate, orders, run: () => run, real, stopRun, snips, villain, music, sound, lobster, thief, menu, showdown, sheriff, range, RANGE, stetson, frog, captain, castle, reef, renderer, flint, chef, pantry, hat, enter, night, crab, dialogue, story, canTalk, THREE, player, world: home, follow, input, T, start, shrimp, cam, tick, advance, STEP, got: () => got, manual: (v: boolean) => { manual = v; }, draw: () => post.render(scene, cam) } });
+if (import.meta.env.DEV) Object.assign(window, { game: { stay, hotel, STARS, wear, lookout, ride, mate, orders, run: () => run, real, stopRun, snips, villain, music, sound, lobster, thief, menu, showdown, sheriff, range, RANGE, stetson, frog, captain, castle, reef, renderer, flint, chef, pantry, hat, enter, night, crab, dialogue, story, canTalk, THREE, player, world: home, follow, input, T, start, shrimp, cam, tick, advance, STEP, got: () => got, manual: (v: boolean) => { manual = v; }, thanks, draw } });

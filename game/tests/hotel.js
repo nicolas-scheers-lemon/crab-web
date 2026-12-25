@@ -51,7 +51,7 @@ export default function run(part) {
   }
   if (part === 'ball') {
     enter(); for (const q of g.STARS) s[q] = 2; g.hotel.setStars(5); out.five = [st.won, st.dame.news]; out.asks = talk(st.dame).length; idle(1.4); out.ball = [st.ball, read(), s.dame, s.hat, hud()]; idle(3); out.party = +st.party.toFixed(2); out.guests = []; for (const q of [st.bellamy, st.puff, st.baroness]) out.guests.push(talk(q)[0]); idle(.2); { const f = st.friends[1].crab; put(f.pos.x + 2.6, 1.2, f.pos.z); I.talks++; step(); out.flint = [document.getElementById('talk-name').textContent, read()[0]]; } idle(.3);
-    talk(st.dame); out.options = options(); choose(1); idle(2); out.over = [st.ball, st.dame.pos.x]; talk(st.dame); out.later = options(); choose(0); idle(2); out.encore = st.ball; g.enter(3, false); idle(.5); out.left = [st.ball, st.party]; g.enter(4, false); idle(.5); out.day = st.dame.pos.x;
+    talk(st.dame); out.options = options(); choose(1); idle(1); const early = g.thanks.on; I.presses++; idle(.2); const held = g.thanks.on; idle(3); g.draw(); I.presses++; idle(2); out.thanks = [early, held, g.thanks.on, document.body.className]; out.over = [st.ball, st.dame.pos.x]; talk(st.dame); out.later = options(); choose(0); idle(2); out.encore = st.ball; g.enter(3, false); out.thanksAgain = g.thanks.on; idle(2.5); I.talks++; idle(2); out.left = [st.ball, st.party, g.thanks.on, s.level]; g.enter(4, false); idle(.5); out.day = st.dame.pos.x;
   }
   if (part === 'random') {
     enter(); let lost = 0, stuck = 0, seed = 5; const spots = [], R = () => (seed = seed * 16807 % 2147483647) / 2147483647, back = p.respawn, mark = p.pos.clone(), at = p.pos.clone(); p.respawn = function () { lost++; spots.push(here()); back.call(p); };

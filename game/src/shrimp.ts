@@ -6,6 +6,7 @@ export class Shrimp {
   root = new THREE.Group(); private spin = new THREE.Group(); private body = new THREE.Group();
   private legs: THREE.Group[] = []; private arms: THREE.Group[] = []; private tail: THREE.Group[] = [];
   private phase = 0; private squash = 0; private squashV = 0; private lean = 0; private roll = 0; private lastYaw = 0; private pitch = 0;
+  /** Lying down: the tail trails straight behind. */ lying = false;
   constructor(color = 0xe8141c) {
     const red = new THREE.MeshLambertMaterial({ color, emissive: new THREE.Color(color).multiplyScalar(.08), flatShading: true, side: THREE.DoubleSide });
     this.root.add(this.spin); this.spin.position.y = 1; this.spin.add(this.body); this.body.position.y = -1;
@@ -57,6 +58,6 @@ export class Shrimp {
     this.body.position.y = -1 + (ground ? Math.abs(Math.sin(this.phase)) * .12 * run : 0);
     this.legs.forEach((l, i) => { const s = i ? 1 : -1; l.rotation.x = ground ? Math.sin(this.phase) * s * Math.min(1, run) * 1.05 : p.move === 'flutter' ? Math.sin(this.phase) * s * .9 : .35 + s * .3; });
     this.arms.forEach((a, i) => { const s = i < 3 ? 1 : -1, w = Math.sin(this.phase * (ground ? 1 : .8) + i * 1.1); a.rotation.y = w * (.15 + run * .3) * s; a.rotation.z = (ground ? w * .1 : .35 + w * (p.move === 'flutter' ? .4 : .12)) * s; });
-    this.tail.forEach((g, i) => { const curl = p.move === 'backflip' || p.move === 'triple' ? .75 : p.move === 'longjump' ? -.1 : .28; g.rotation.x += ((i ? -curl : -.35 + this.lean * .5) + Math.sin(this.phase * .5 - i * .7) * (.05 + run * .1) - g.rotation.x) * damp(16); });
+    this.tail.forEach((g, i) => { const curl = p.move === 'backflip' || p.move === 'triple' ? .75 : this.lying ? .07 : p.move === 'longjump' ? -.1 : .28; g.rotation.x += ((i ? -curl : this.lying ? -1.15 : -.35 + this.lean * .5) + Math.sin(this.phase * .5 - i * .7) * (.05 + run * .1) - g.rotation.x) * damp(16); });
   }
 }

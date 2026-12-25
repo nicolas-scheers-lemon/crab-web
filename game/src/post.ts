@@ -18,7 +18,8 @@ export class Post {
   }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
     const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), key = `${w},${h},${T.pixelSize}`;
-    if (key !== this.key) { this.key = key; const a = Math.ceil(w / T.pixelSize), b = Math.ceil(h / T.pixelSize); this.r.setSize(a, b, false); this.rt.setSize(a, b); this.m.uniforms.size.value.set(a, b); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    if (key !== this.key) { this.key = key; const a = Math.ceil(w / T.pixelSize), b = Math.ceil(h / T.pixelSize); this.r.setSize(a, b, false); this.rt.setSize(a, b); this.m.uniforms.size.value.set(a, b); }
+    if (cam.aspect !== w / h) { cam.aspect = w / h; cam.updateProjectionMatrix(); }
     this.r.setRenderTarget(this.rt); this.r.render(scene, cam); this.r.setRenderTarget(null); this.r.render(this.scene, this.cam);
   }
 }
